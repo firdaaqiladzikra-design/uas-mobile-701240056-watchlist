@@ -6,56 +6,133 @@ import '../services/database_helper.dart';
 class WatchlistProvider extends ChangeNotifier {
   final DatabaseHelper _database = DatabaseHelper.instance;
 
-  List<Movie> _movies = [];
+  List<Movie> _catalogMovies = [];
+  List<Movie> _watchlistMovies = [];
+
   bool _isLoading = false;
   String? _error;
 
-  List<Movie> get movies => _movies;
+  List<Movie> get catalogMovies => _catalogMovies;
+  List<Movie> get watchlistMovies => _watchlistMovies;
+
   bool get isLoading => _isLoading;
   String? get error => _error;
 
-  Future<void> loadMovies() async {
+  Future<void> loadCatalogMovies() async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
-      _movies = await _database.getMovies();
+      _catalogMovies = await _database.getCatalogMovies();
     } catch (e) {
-      _error = 'Gagal mengambil data: $e';
+      _error = 'Gagal mengambil katalog: $e';
     }
 
     _isLoading = false;
     notifyListeners();
   }
 
-  Future<void> addMovie(Movie movie) async {
+  Future<void> loadWatchlistMovies() async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
     try {
-      await _database.insertMovie(movie);
-      await loadMovies();
+      _watchlistMovies = await _database.getWatchlistMovies();
     } catch (e) {
-      _error = 'Gagal menambahkan film: $e';
+      _error = 'Gagal mengambil watchlist: $e';
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> addCatalogMovie(Movie movie) async {
+    try {
+      await _database.insertCatalogMovie(movie);
+      await loadCatalogMovies();
+    } catch (e) {
+      _error = 'Gagal menambahkan rekomendasi: $e';
       notifyListeners();
+      rethrow;
     }
   }
 
-  Future<void> updateMovie(Movie movie) async {
+  Future<void> updateCatalogMovie(Movie movie) async {
     try {
-      await _database.updateMovie(movie);
-      await loadMovies();
-    } catch (e) {
-      _error = 'Gagal mengubah film: $e';
+      await _database.updateCatalogMovie(movie);
+
+      final index = _catalogMovies.indexWhere(
+        (item) => item.id == movie.id,
+      );
+
+      if (index != -1) {
+        _catalogMovies[index] = movie;
+      }
+
+      _error = null;
       notifyListeners();
+    } catch (e) {
+      _error = 'Gagal mengubah rekomendasi: $e';
+      notifyListeners();
+      rethrow;
     }
   }
 
-  Future<void> deleteMovie(int id) async {
+  Future<void> deleteCatalogMovie(int id) async {
     try {
-      await _database.deleteMovie(id);
-      await loadMovies();
+      await _database.deleteCatalogMovie(id);
+      await loadCatalogMovies();
     } catch (e) {
-      _error = 'Gagal menghapus film: $e';
+      _error = 'Gagal menghapus rekomendasi: $e';
       notifyListeners();
+      rethrow;
     }
   }
+
+  Future<void> addWatchlistMovie(Movie movie) async {
+    try {
+      await _database.insertWatchlistMovie(movie);
+      await loadWatchlistMovies();
+    } catch (e) {
+      _error = 'Gagal menambahkan ke watchlist: $e';
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> updateWatchlistMovie(Movie movie) async {
+    try {
+      await _database.updateWatchlistMovie(movie);
+      await loadWatchlistMovies();
+    } catch (e) {
+      _error = 'Gagal mengubah watchlist: $e';
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> deleteWatchlistMovie(int id) async {
+    try {
+      await _database.deleteWatchlistMovie(id);
+      await loadWatchlistMovies();
+    } catch (e) {
+      _error = 'Gagal menghapus dari watchlist: $e';
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  // Kompatibilitas kode lama
+  List<Movie> get movies => _catalogMovies;
+
+  Future<void> loadMovies() => loadCatalogMovies();
+
+  Future<void> addMovie(Movie movie) => addCatalogMovie(movie);
+
+  Future<void> updateMovie(Movie movie) =>
+      updateCatalogMovie(movie);
+
+  Future<void> deleteMovie(int id) => deleteCatalogMovie(id);
 }

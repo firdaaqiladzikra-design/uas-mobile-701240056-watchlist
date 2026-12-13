@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'models/movie_model.dart';
 import 'providers/watchlist_provider.dart';
 import 'screens/add_movie_screen.dart';
+import 'screens/role_selection_screen.dart';
 
 void main() {
   runApp(
@@ -32,7 +33,7 @@ class WatchlistApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const WatchlistHome(),
+      home: const RoleSelectionScreen(),
     );
   }
 }
@@ -54,12 +55,17 @@ class _WatchlistHomeState extends State<WatchlistHome> {
 
     final filteredMovies = selectedStatus == 'All'
         ? movies
-        : movies.where((movie) =>
-            movie.status.toLowerCase() == selectedStatus.toLowerCase()).toList();
+        : movies
+            .where((movie) =>
+                movie.status.toLowerCase() ==
+                selectedStatus.toLowerCase())
+            .toList();
 
     int countStatus(String status) {
-      return movies.where((movie) =>
-          movie.status.toLowerCase() == status.toLowerCase()).length;
+      return movies
+          .where((movie) =>
+              movie.status.toLowerCase() == status.toLowerCase())
+          .length;
     }
 
     return Scaffold(
@@ -74,7 +80,6 @@ class _WatchlistHomeState extends State<WatchlistHome> {
         ),
         centerTitle: true,
       ),
-
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
@@ -89,7 +94,6 @@ class _WatchlistHomeState extends State<WatchlistHome> {
         icon: const Icon(Icons.add),
         label: const Text('Add Movie'),
       ),
-
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),

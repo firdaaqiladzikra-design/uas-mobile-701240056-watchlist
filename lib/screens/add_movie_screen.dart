@@ -18,11 +18,8 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
   final _titleController = TextEditingController();
   final _genreController = TextEditingController();
   final _yearController = TextEditingController();
-  final _ratingController = TextEditingController();
-  final _noteController = TextEditingController();
 
   String _type = 'Movie';
-  String _status = 'Planned';
   bool _isSaving = false;
 
   @override
@@ -30,35 +27,33 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
     _titleController.dispose();
     _genreController.dispose();
     _yearController.dispose();
-    _ratingController.dispose();
-    _noteController.dispose();
     super.dispose();
   }
 
   Future<void> _saveMovie() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isSaving = true;
-    });
+    setState(() => _isSaving = true);
 
     final movie = Movie(
       title: _titleController.text.trim(),
       type: _type,
       genre: _genreController.text.trim(),
       year: int.parse(_yearController.text),
-      rating: double.parse(_ratingController.text),
-      status: _status,
-      note: _noteController.text.trim(),
+      rating: 0,
+      status: 'Planned',
+      note: '',
     );
 
     try {
-      await context.read<WatchlistProvider>().addMovie(movie);
+      await context.read<WatchlistProvider>().addCatalogMovie(movie);
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Film berhasil ditambahkan!')),
+        const SnackBar(
+          content: Text('Recommendation added successfully!'),
+        ),
       );
 
       Navigator.pop(context);
@@ -66,12 +61,10 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menyimpan film: $e')),
+        SnackBar(content: Text('Failed to add recommendation: $e')),
       );
 
-      setState(() {
-        _isSaving = false;
-      });
+      setState(() => _isSaving = false);
     }
   }
 
@@ -81,7 +74,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add to Watchlist'),
+        title: const Text('Add Recommendation'),
         backgroundColor: const Color(0xFF111018),
       ),
       body: SingleChildScrollView(
@@ -92,7 +85,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'NEW COLLECTION',
+                'MOVIE COLLECTION',
                 style: TextStyle(
                   color: purple,
                   letterSpacing: 2,
@@ -101,12 +94,13 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Add a new title.',
+                'Add a new recommendation.',
                 style: TextStyle(
                   fontSize: 25,
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
               const SizedBox(height: 25),
 
               _label('Title'),
@@ -123,7 +117,9 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
               _dropdown(
                 value: _type,
                 items: ['Movie', 'Series'],
-                onChanged: (value) => setState(() => _type = value!),
+                onChanged: (value) {
+                  setState(() => _type = value!);
+                },
               ),
 
               _label('Genre'),
@@ -143,41 +139,13 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   final year = int.tryParse(value ?? '');
+
                   if (year == null || year < 1888 || year > 2100) {
                     return 'Masukkan tahun yang valid';
                   }
+
                   return null;
                 },
-              ),
-
-              _label('Your Rating (0-10)'),
-              _input(
-                controller: _ratingController,
-                hint: 'Example: 8.5',
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: (value) {
-                  final rating = double.tryParse(value ?? '');
-                  if (rating == null || rating < 0 || rating > 10) {
-                    return 'Rating harus antara 0 sampai 10';
-                  }
-                  return null;
-                },
-              ),
-
-              _label('Status'),
-              _dropdown(
-                value: _status,
-                items: ['Planned', 'Watching', 'Completed'],
-                onChanged: (value) => setState(() => _status = value!),
-              ),
-
-              _label('Personal Note'),
-              _input(
-                controller: _noteController,
-                hint: 'Write your thoughts about this title...',
-                maxLines: 4,
               ),
 
               const SizedBox(height: 30),
@@ -195,9 +163,11 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                     ),
                   ),
                   child: _isSaving
-                      ? const CircularProgressIndicator(color: Colors.black)
+                      ? const CircularProgressIndicator(
+                          color: Colors.black,
+                        )
                       : const Text(
-                          'SAVE TO WATCHLIST',
+                          'SAVE RECOMMENDATION',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1,
@@ -230,12 +200,10 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
     required String hint,
     String? Function(String?)? validator,
     TextInputType? keyboardType,
-    int maxLines = 1,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      maxLines: maxLines,
       validator: validator,
       decoration: InputDecoration(
         hintText: hint,
@@ -246,7 +214,6 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
-        errorMaxLines: 2,
       ),
     );
   }
@@ -277,4 +244,3 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
     );
   }
 }
-
