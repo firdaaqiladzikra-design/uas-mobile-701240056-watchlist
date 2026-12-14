@@ -8,6 +8,7 @@ class Movie {
   final double rating;
   final String status;
   final String note;
+  final String? posterPath;
 
   Movie({
     this.id,
@@ -18,6 +19,7 @@ class Movie {
     required this.rating,
     required this.status,
     required this.note,
+    this.posterPath,
   });
 
   Map<String, dynamic> toMap() {
@@ -30,6 +32,7 @@ class Movie {
       'rating': rating,
       'status': status,
       'note': note,
+      'posterPath': posterPath,
     };
   }
 
@@ -43,6 +46,7 @@ class Movie {
       rating: (map['rating'] as num).toDouble(),
       status: map['status'],
       note: map['note'],
+      posterPath: map['posterPath'] as String?,
     );
   }
 }

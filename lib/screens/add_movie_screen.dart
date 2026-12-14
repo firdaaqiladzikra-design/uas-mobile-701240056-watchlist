@@ -1,6 +1,11 @@
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 
 import '../models/movie_model.dart';
 import '../providers/watchlist_provider.dart';
@@ -14,13 +19,17 @@ class AddMovieScreen extends StatefulWidget {
 
 class _AddMovieScreenState extends State<AddMovieScreen> {
   final _formKey = GlobalKey<FormState>();
-
   final _titleController = TextEditingController();
   final _genreController = TextEditingController();
   final _yearController = TextEditingController();
 
   String _type = 'Movie';
+  String? _posterPath;
+  double _rating = 8.0;
   bool _isSaving = false;
+
+  static const red = Color(0xFFB3263D);
+  static const cardColor = Color(0xFF181316);
 
   @override
   void dispose() {
@@ -28,6 +37,40 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
     _genreController.dispose();
     _yearController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPoster() async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
+
+      if (picked == null) return;
+
+      final directory = await getApplicationDocumentsDirectory();
+      final extension = path.extension(picked.path);
+
+      final savedPath = path.join(
+        directory.path,
+        'poster_${DateTime.now().microsecondsSinceEpoch}$extension',
+      );
+
+      await File(picked.path).copy(savedPath);
+
+      if (!mounted) return;
+
+      setState(() {
+        _posterPath = savedPath;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal memilih poster: $e')),
+      );
+    }
   }
 
   Future<void> _saveMovie() async {
@@ -39,10 +82,11 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
       title: _titleController.text.trim(),
       type: _type,
       genre: _genreController.text.trim(),
-      year: int.parse(_yearController.text),
-      rating: 0,
+      year: int.parse(_yearController.text.trim()),
+      rating: _rating,
       status: 'Planned',
       note: '',
+      posterPath: _posterPath,
     );
 
     try {
@@ -70,12 +114,9 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const purple = Color(0xFFB58AF5);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Add Recommendation'),
-        backgroundColor: const Color(0xFF111018),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -87,7 +128,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
               const Text(
                 'MOVIE COLLECTION',
                 style: TextStyle(
-                  color: purple,
+                  color: red,
                   letterSpacing: 2,
                   fontSize: 12,
                 ),
@@ -102,6 +143,67 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
               ),
 
               const SizedBox(height: 25),
+
+              _label('Movie Poster'),
+
+              GestureDetector(
+                onTap: _pickPoster,
+                child: Container(
+                  width: double.infinity,
+                  height: 220,
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFF38252B),
+                    ),
+                  ),
+                  child: _posterPath == null
+                      ? const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_photo_alternate_outlined,
+                              size: 45,
+                              color: red,
+                            ),
+                            SizedBox(height: 10),
+                            Text(
+                              'Choose Poster from Gallery',
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                            SizedBox(height: 5),
+                            Text(
+                              'Tap to select image',
+                              style: TextStyle(
+                                color: Colors.white38,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        )
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(13),
+                          child: Image.file(
+                            File(_posterPath!),
+                            width: double.infinity,
+                            height: 220,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              TextButton.icon(
+                onPressed: _pickPoster,
+                icon: const Icon(Icons.image, color: red),
+                label: const Text(
+                  'Select Poster',
+                  style: TextStyle(color: red),
+                ),
+              ),
 
               _label('Title'),
               _input(
@@ -118,7 +220,9 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 value: _type,
                 items: ['Movie', 'Series'],
                 onChanged: (value) {
-                  setState(() => _type = value!);
+                  if (value != null) {
+                    setState(() => _type = value);
+                  }
                 },
               ),
 
@@ -148,6 +252,36 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 },
               ),
 
+              _label('Rating'),
+              Row(
+                children: [
+                  Expanded(
+                    child: Slider(
+                      value: _rating,
+                      min: 0,
+                      max: 10,
+                      divisions: 20,
+                      activeColor: red,
+                      onChanged: (value) {
+                        setState(() => _rating = value);
+                      },
+                    ),
+                  ),
+                  Text(
+                    _rating.toStringAsFixed(1),
+                    style: const TextStyle(
+                      color: Colors.amber,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const Icon(
+                    Icons.star,
+                    color: Colors.amber,
+                  ),
+                ],
+              ),
+
               const SizedBox(height: 30),
 
               SizedBox(
@@ -156,15 +290,15 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 child: ElevatedButton(
                   onPressed: _isSaving ? null : _saveMovie,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: purple,
-                    foregroundColor: Colors.black,
+                    backgroundColor: red,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: _isSaving
                       ? const CircularProgressIndicator(
-                          color: Colors.black,
+                          color: Colors.white,
                         )
                       : const Text(
                           'SAVE RECOMMENDATION',
@@ -209,7 +343,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
         hintText: hint,
         hintStyle: const TextStyle(color: Colors.white38),
         filled: true,
-        fillColor: const Color(0xFF201C2B),
+        fillColor: cardColor,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -225,10 +359,10 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
   }) {
     return DropdownButtonFormField<String>(
       initialValue: value,
-      dropdownColor: const Color(0xFF201C2B),
+      dropdownColor: cardColor,
       decoration: InputDecoration(
         filled: true,
-        fillColor: const Color(0xFF201C2B),
+        fillColor: cardColor,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,

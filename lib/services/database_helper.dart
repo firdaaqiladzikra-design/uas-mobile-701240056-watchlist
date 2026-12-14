@@ -1,18 +1,17 @@
 
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+
 import '../models/movie_model.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
-
   static Database? _database;
 
   DatabaseHelper._init();
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-
     _database = await _initDB('watchlist.db');
     return _database!;
   }
@@ -21,9 +20,9 @@ class DatabaseHelper {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, fileName);
 
-    return await openDatabase(
+    return openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -44,12 +43,12 @@ class DatabaseHelper {
         year INTEGER NOT NULL,
         rating REAL NOT NULL DEFAULT 0,
         status TEXT NOT NULL DEFAULT 'Planned',
-        note TEXT NOT NULL DEFAULT ''
+        note TEXT NOT NULL DEFAULT '',
+        posterPath TEXT
       )
     ''');
   }
 
-  // Memindahkan data lama ke katalog Admin.
   Future<void> _upgradeDB(
     Database db,
     int oldVersion,
@@ -65,19 +64,20 @@ class DatabaseHelper {
         SELECT id, title, type, genre, year, rating, status, note
         FROM movies
       ''');
+    } else if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE catalog_movies ADD COLUMN posterPath TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE watchlist_movies ADD COLUMN posterPath TEXT',
+      );
     }
   }
 
-  // =========================
-  // KATALOG REKOMENDASI ADMIN
-  // =========================
-
   Future<int> insertCatalogMovie(Movie movie) async {
     final db = await database;
-    return await db.insert(
-      'catalog_movies',
-      movie.toMap()..remove('id'),
-    );
+    final data = movie.toMap()..remove('id');
+    return db.insert('catalog_movies', data);
   }
 
   Future<List<Movie>> getCatalogMovies() async {
@@ -86,15 +86,15 @@ class DatabaseHelper {
       'catalog_movies',
       orderBy: 'id DESC',
     );
-
     return result.map((map) => Movie.fromMap(map)).toList();
   }
 
   Future<int> updateCatalogMovie(Movie movie) async {
     final db = await database;
-    return await db.update(
+    final data = movie.toMap()..remove('id');
+    return db.update(
       'catalog_movies',
-      movie.toMap()..remove('id'),
+      data,
       where: 'id = ?',
       whereArgs: [movie.id],
     );
@@ -102,23 +102,17 @@ class DatabaseHelper {
 
   Future<int> deleteCatalogMovie(int id) async {
     final db = await database;
-    return await db.delete(
+    return db.delete(
       'catalog_movies',
       where: 'id = ?',
       whereArgs: [id],
     );
   }
 
-  // =========================
-  // WATCHLIST PRIBADI USER
-  // =========================
-
   Future<int> insertWatchlistMovie(Movie movie) async {
     final db = await database;
-    return await db.insert(
-      'watchlist_movies',
-      movie.toMap()..remove('id'),
-    );
+    final data = movie.toMap()..remove('id');
+    return db.insert('watchlist_movies', data);
   }
 
   Future<List<Movie>> getWatchlistMovies() async {
@@ -127,15 +121,15 @@ class DatabaseHelper {
       'watchlist_movies',
       orderBy: 'id DESC',
     );
-
     return result.map((map) => Movie.fromMap(map)).toList();
   }
 
   Future<int> updateWatchlistMovie(Movie movie) async {
     final db = await database;
-    return await db.update(
+    final data = movie.toMap()..remove('id');
+    return db.update(
       'watchlist_movies',
-      movie.toMap()..remove('id'),
+      data,
       where: 'id = ?',
       whereArgs: [movie.id],
     );
@@ -143,19 +137,15 @@ class DatabaseHelper {
 
   Future<int> deleteWatchlistMovie(int id) async {
     final db = await database;
-    return await db.delete(
+    return db.delete(
       'watchlist_movies',
       where: 'id = ?',
       whereArgs: [id],
     );
   }
 
-  // Kompatibilitas sementara dengan kode lama.
   Future<int> insertMovie(Movie movie) => insertCatalogMovie(movie);
-
   Future<List<Movie>> getMovies() => getCatalogMovies();
-
   Future<int> updateMovie(Movie movie) => updateCatalogMovie(movie);
-
   Future<int> deleteMovie(int id) => deleteCatalogMovie(id);
 }
