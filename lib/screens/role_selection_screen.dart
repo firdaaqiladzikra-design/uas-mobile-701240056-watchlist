@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'admin_dashboard_screen.dart';
+import 'admin_login_screen.dart';
 import 'user_dashboard_screen.dart';
 
 class RoleSelectionScreen extends StatelessWidget {
@@ -172,7 +172,7 @@ class RoleSelectionScreen extends StatelessWidget {
 
                           const SizedBox(height: 22),
 
-                          // Admin
+                          // Admin - masuk ke halaman login
                           _roleButton(
                             context,
                             title: 'Admin',
@@ -184,7 +184,7 @@ class RoleSelectionScreen extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) =>
-                                      const AdminDashboardScreen(),
+                                      const AdminLoginScreen(),
                                 ),
                               );
                             },
@@ -192,7 +192,7 @@ class RoleSelectionScreen extends StatelessWidget {
 
                           const SizedBox(height: 15),
 
-                          // User
+                          // User - tetap langsung masuk dashboard
                           _roleButton(
                             context,
                             title: 'User',

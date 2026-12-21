@@ -9,6 +9,7 @@ class Movie {
   final String status;
   final String note;
   final String? posterPath;
+  final String synopsis;
 
   Movie({
     this.id,
@@ -20,6 +21,7 @@ class Movie {
     required this.status,
     required this.note,
     this.posterPath,
+    this.synopsis = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -33,6 +35,7 @@ class Movie {
       'status': status,
       'note': note,
       'posterPath': posterPath,
+      'synopsis': synopsis,
     };
   }
 
@@ -47,6 +50,7 @@ class Movie {
       status: map['status'],
       note: map['note'],
       posterPath: map['posterPath'] as String?,
+      synopsis: map['synopsis'] as String? ?? '',
     );
   }
 }

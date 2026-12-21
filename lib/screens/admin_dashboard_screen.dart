@@ -11,12 +11,33 @@ import '../models/movie_model.dart';
 import '../providers/watchlist_provider.dart';
 import 'add_movie_screen.dart';
 
-class AdminDashboardScreen extends StatelessWidget {
+class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
 
   static const Color bgColor = Color(0xFF09090B);
   static const Color cardColor = Color(0xFF181316);
   static const Color redColor = Color(0xFFB3263D);
+
+  @override
+  State<AdminDashboardScreen> createState() =>
+      _AdminDashboardScreenState();
+}
+
+class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
+  final TextEditingController _searchController =
+      TextEditingController();
+
+  String _searchQuery = '';
+
+  static const Color bgColor = AdminDashboardScreen.bgColor;
+  static const Color cardColor = AdminDashboardScreen.cardColor;
+  static const Color redColor = AdminDashboardScreen.redColor;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _showMessage(
     BuildContext context,
@@ -113,6 +134,130 @@ class AdminDashboardScreen extends StatelessWidget {
     }
   }
 
+  void _showMovieDetails(BuildContext context, Movie movie) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        final hasPoster = movie.posterPath != null &&
+            File(movie.posterPath!).existsSync();
+
+        return AlertDialog(
+          backgroundColor: cardColor,
+          contentPadding: const EdgeInsets.all(18),
+          title: const Text(
+            'Movie Details',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: SizedBox(
+            width: 340,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(
+                        width: 170,
+                        height: 230,
+                        child: hasPoster
+                            ? Image.file(
+                                File(movie.posterPath!),
+                                fit: BoxFit.cover,
+                              )
+                            : Container(
+                                color: redColor.withValues(alpha: 0.15),
+                                child: const Icon(
+                                  Icons.movie_outlined,
+                                  color: redColor,
+                                  size: 60,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    movie.title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _detailRow('Type', movie.type),
+                  _detailRow('Genre', movie.genre),
+                  _detailRow('Release Year', '${movie.year}'),
+                  _detailRow(
+                    'Rating',
+                    '${movie.rating.toStringAsFixed(1)} / 10 ⭐',
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'SYNOPSIS',
+                    style: TextStyle(
+                      color: redColor,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    movie.synopsis.trim().isEmpty
+                        ? 'Belum ada sinopsis untuk rekomendasi ini.'
+                        : movie.synopsis,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      height: 1.5,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text(
+                'Close',
+                style: TextStyle(color: redColor),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _detailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 105,
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.white54),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _statCard(String title, String value, IconData icon) {
     return Expanded(
       child: Container(
@@ -166,7 +311,7 @@ class AdminDashboardScreen extends StatelessWidget {
             children: [
               SizedBox(
                 width: double.infinity,
-                height: 190,
+                height: 160,
                 child: hasPoster
                     ? Image.file(
                         File(movie.posterPath!),
@@ -200,9 +345,15 @@ class AdminDashboardScreen extends StatelessWidget {
                         _editMovie(context, movie);
                       } else if (value == 'delete') {
                         _deleteMovie(context, movie);
+                      } else if (value == 'details') {
+                        _showMovieDetails(context, movie);
                       }
                     },
                     itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'details',
+                        child: Text('View Details'),
+                      ),
                       PopupMenuItem(
                         value: 'edit',
                         child: Text('Edit'),
@@ -220,60 +371,78 @@ class AdminDashboardScreen extends StatelessWidget {
               ),
             ],
           ),
-
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.star,
-                      color: Colors.amber,
-                      size: 17,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      movie.rating.toStringAsFixed(1),
-                      style: const TextStyle(
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.star,
                         color: Colors.amber,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        movie.rating.toStringAsFixed(1),
+                        style: const TextStyle(
+                          color: Colors.amber,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${movie.year}',
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    movie.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${movie.type} • ${movie.genre}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white60,
+                      fontSize: 10,
+                    ),
+                  ),
+                  const Spacer(),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 30,
+                    child: OutlinedButton(
+                      onPressed: () => _showMovieDetails(context, movie),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: redColor,
+                        side: const BorderSide(color: redColor),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: const Text(
+                        'View Details',
+                        style: TextStyle(fontSize: 11),
                       ),
                     ),
-                    const Spacer(),
-                    Text(
-                      '${movie.year}',
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  movie.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
                   ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  '${movie.type} • ${movie.genre}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white60,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -318,6 +487,12 @@ class AdminDashboardScreen extends StatelessWidget {
           final movies = provider.catalogMovies;
           final movieCount = movies.where((m) => m.type == 'Movie').length;
           final seriesCount = movies.where((m) => m.type == 'Series').length;
+
+          final filteredMovies = movies.where((movie) {
+            return movie.title.toLowerCase().contains(
+                  _searchQuery.toLowerCase(),
+                );
+          }).toList();
 
           if (provider.isLoading) {
             return const Center(
@@ -396,6 +571,43 @@ class AdminDashboardScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
+
+              // Search recommendation
+              TextField(
+                controller: _searchController,
+                style: const TextStyle(color: Colors.white),
+                onChanged: (value) {
+                  setState(() => _searchQuery = value.trim());
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search movie or series title...',
+                  hintStyle: const TextStyle(color: Colors.white38),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: redColor,
+                  ),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(
+                            Icons.close,
+                            color: Colors.white60,
+                          ),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: cardColor,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 15),
+
               if (movies.isEmpty)
                 Container(
                   padding: const EdgeInsets.all(25),
@@ -418,11 +630,33 @@ class AdminDashboardScreen extends StatelessWidget {
                     ],
                   ),
                 )
+              else if (filteredMovies.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(25),
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Column(
+                    children: [
+                      Icon(
+                        Icons.search_off,
+                        color: Colors.white38,
+                        size: 40,
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        'Rekomendasi tidak ditemukan.',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ],
+                  ),
+                )
               else
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: movies.length,
+                  itemCount: filteredMovies.length,
                   gridDelegate:
                       const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -431,7 +665,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     mainAxisExtent: 310,
                   ),
                   itemBuilder: (context, index) {
-                    return _movieCard(context, movies[index]);
+                    return _movieCard(context, filteredMovies[index]);
                   },
                 ),
               const SizedBox(height: 80),
@@ -463,6 +697,7 @@ class _EditRecommendationDialogState
   late final TextEditingController _titleController;
   late final TextEditingController _genreController;
   late final TextEditingController _yearController;
+  late final TextEditingController _synopsisController;
 
   late String _type;
   late String? _posterPath;
@@ -479,6 +714,8 @@ class _EditRecommendationDialogState
     _genreController = TextEditingController(text: widget.movie.genre);
     _yearController =
         TextEditingController(text: widget.movie.year.toString());
+    _synopsisController =
+        TextEditingController(text: widget.movie.synopsis);
 
     _type = widget.movie.type;
     _posterPath = widget.movie.posterPath;
@@ -490,6 +727,7 @@ class _EditRecommendationDialogState
     _titleController.dispose();
     _genreController.dispose();
     _yearController.dispose();
+    _synopsisController.dispose();
     super.dispose();
   }
 
@@ -621,6 +859,18 @@ class _EditRecommendationDialogState
                   return null;
                 },
               ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _synopsisController,
+                style: const TextStyle(color: Colors.white),
+                maxLines: 4,
+                minLines: 3,
+                decoration: _decoration('Synopsis').copyWith(
+                  alignLabelWithHint: true,
+                  hintText: 'Write movie synopsis...',
+                  hintStyle: const TextStyle(color: Colors.white38),
+                ),
+              ),
               const SizedBox(height: 15),
               Row(
                 children: [
@@ -679,6 +929,7 @@ class _EditRecommendationDialogState
               status: widget.movie.status,
               note: widget.movie.note,
               posterPath: _posterPath,
+              synopsis: _synopsisController.text.trim(),
             );
 
             Navigator.pop(context, updatedMovie);

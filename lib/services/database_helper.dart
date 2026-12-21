@@ -22,7 +22,7 @@ class DatabaseHelper {
 
     return openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -44,7 +44,8 @@ class DatabaseHelper {
         rating REAL NOT NULL DEFAULT 0,
         status TEXT NOT NULL DEFAULT 'Planned',
         note TEXT NOT NULL DEFAULT '',
-        posterPath TEXT
+        posterPath TEXT,
+        synopsis TEXT NOT NULL DEFAULT ''
       )
     ''');
   }
@@ -54,6 +55,7 @@ class DatabaseHelper {
     int oldVersion,
     int newVersion,
   ) async {
+    // Upgrade dari database versi lama ke versi 2.
     if (oldVersion < 2) {
       await _createTable(db, 'catalog_movies');
       await _createTable(db, 'watchlist_movies');
@@ -64,13 +66,26 @@ class DatabaseHelper {
         SELECT id, title, type, genre, year, rating, status, note
         FROM movies
       ''');
-    } else if (oldVersion < 3) {
-      await db.execute(
-        'ALTER TABLE catalog_movies ADD COLUMN posterPath TEXT',
-      );
-      await db.execute(
-        'ALTER TABLE watchlist_movies ADD COLUMN posterPath TEXT',
-      );
+    } else {
+      // Upgrade versi 2 ke versi 3.
+      if (oldVersion < 3) {
+        await db.execute(
+          'ALTER TABLE catalog_movies ADD COLUMN posterPath TEXT',
+        );
+        await db.execute(
+          'ALTER TABLE watchlist_movies ADD COLUMN posterPath TEXT',
+        );
+      }
+
+      // Upgrade versi 3 ke versi 4.
+      if (oldVersion < 4) {
+        await db.execute(
+          "ALTER TABLE catalog_movies ADD COLUMN synopsis TEXT NOT NULL DEFAULT ''",
+        );
+        await db.execute(
+          "ALTER TABLE watchlist_movies ADD COLUMN synopsis TEXT NOT NULL DEFAULT ''",
+        );
+      }
     }
   }
 

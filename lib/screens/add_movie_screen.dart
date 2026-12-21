@@ -22,6 +22,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
   final _titleController = TextEditingController();
   final _genreController = TextEditingController();
   final _yearController = TextEditingController();
+  final _synopsisController = TextEditingController();
 
   String _type = 'Movie';
   String? _posterPath;
@@ -36,6 +37,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
     _titleController.dispose();
     _genreController.dispose();
     _yearController.dispose();
+    _synopsisController.dispose();
     super.dispose();
   }
 
@@ -87,6 +89,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
       status: 'Planned',
       note: '',
       posterPath: _posterPath,
+      synopsis: _synopsisController.text.trim(),
     );
 
     try {
@@ -280,6 +283,24 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                     color: Colors.amber,
                   ),
                 ],
+              ),
+
+              _label('Synopsis'),
+              TextFormField(
+                controller: _synopsisController,
+                maxLines: 5,
+                minLines: 3,
+                decoration: InputDecoration(
+                  hintText: 'Write a short description about the movie...',
+                  hintStyle: const TextStyle(color: Colors.white38),
+                  filled: true,
+                  fillColor: cardColor,
+                  alignLabelWithHint: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
               ),
 
               const SizedBox(height: 30),
