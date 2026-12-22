@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'admin_login_screen.dart';
-import 'user_dashboard_screen.dart';
+import 'user_login_screen.dart';
 
 class RoleSelectionScreen extends StatelessWidget {
   const RoleSelectionScreen({super.key});
@@ -15,7 +15,6 @@ class RoleSelectionScreen extends StatelessWidget {
       backgroundColor: const Color(0xFF050505),
       body: Stack(
         children: [
-          // Background cinematic merah
           Positioned.fill(
             child: Container(
               decoration: const BoxDecoration(
@@ -31,8 +30,6 @@ class RoleSelectionScreen extends StatelessWidget {
               ),
             ),
           ),
-
-          // Efek cahaya merah bagian bawah
           Positioned(
             bottom: -100,
             left: -100,
@@ -51,7 +48,6 @@ class RoleSelectionScreen extends StatelessWidget {
               ),
             ),
           ),
-
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -68,7 +64,6 @@ class RoleSelectionScreen extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // Dekorasi film
                           SizedBox(
                             height: constraints.maxHeight * 0.30,
                             child: Stack(
@@ -116,8 +111,6 @@ class RoleSelectionScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-
-                          // Branding
                           Column(
                             children: [
                               RichText(
@@ -158,9 +151,7 @@ class RoleSelectionScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-
                           const SizedBox(height: 55),
-
                           const Text(
                             'Choose Your Role',
                             style: TextStyle(
@@ -169,10 +160,7 @@ class RoleSelectionScreen extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-
                           const SizedBox(height: 22),
-
-                          // Admin - masuk ke halaman login
                           _roleButton(
                             context,
                             title: 'Admin',
@@ -189,10 +177,7 @@ class RoleSelectionScreen extends StatelessWidget {
                               );
                             },
                           ),
-
                           const SizedBox(height: 15),
-
-                          // User - tetap langsung masuk dashboard
                           _roleButton(
                             context,
                             title: 'User',
@@ -204,12 +189,11 @@ class RoleSelectionScreen extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) =>
-                                      const UserDashboardScreen(),
+                                      const UserLoginScreen(),
                                 ),
                               );
                             },
                           ),
-
                           const SizedBox(height: 65),
                         ],
                       ),

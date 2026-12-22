@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+
 import '../models/movie_model.dart';
 import '../services/database_helper.dart';
 
@@ -9,6 +10,8 @@ class WatchlistProvider extends ChangeNotifier {
   List<Movie> _catalogMovies = [];
   List<Movie> _watchlistMovies = [];
 
+  int? _userId;
+
   bool _isLoading = false;
   String? _error;
 
@@ -17,6 +20,21 @@ class WatchlistProvider extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   String? get error => _error;
+
+  int get userId {
+    if (_userId == null) {
+      throw StateError('User belum login.');
+    }
+    return _userId!;
+  }
+
+  void setUserId(int id) {
+    if (_userId != id) {
+      _userId = id;
+      _watchlistMovies = [];
+      notifyListeners();
+    }
+  }
 
   Future<void> loadCatalogMovies() async {
     _isLoading = true;
@@ -39,7 +57,9 @@ class WatchlistProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _watchlistMovies = await _database.getWatchlistMovies();
+      _watchlistMovies = await _database.getWatchlistMovies(
+        userId: userId,
+      );
     } catch (e) {
       _error = 'Gagal mengambil watchlist: $e';
     }
@@ -93,7 +113,10 @@ class WatchlistProvider extends ChangeNotifier {
 
   Future<void> addWatchlistMovie(Movie movie) async {
     try {
-      await _database.insertWatchlistMovie(movie);
+      await _database.insertWatchlistMovie(
+        movie,
+        userId: userId,
+      );
       await loadWatchlistMovies();
     } catch (e) {
       _error = 'Gagal menambahkan ke watchlist: $e';
@@ -104,7 +127,10 @@ class WatchlistProvider extends ChangeNotifier {
 
   Future<void> updateWatchlistMovie(Movie movie) async {
     try {
-      await _database.updateWatchlistMovie(movie);
+      await _database.updateWatchlistMovie(
+        movie,
+        userId: userId,
+      );
       await loadWatchlistMovies();
     } catch (e) {
       _error = 'Gagal mengubah watchlist: $e';
@@ -115,7 +141,10 @@ class WatchlistProvider extends ChangeNotifier {
 
   Future<void> deleteWatchlistMovie(int id) async {
     try {
-      await _database.deleteWatchlistMovie(id);
+      await _database.deleteWatchlistMovie(
+        id,
+        userId: userId,
+      );
       await loadWatchlistMovies();
     } catch (e) {
       _error = 'Gagal menghapus dari watchlist: $e';
@@ -124,7 +153,7 @@ class WatchlistProvider extends ChangeNotifier {
     }
   }
 
-  // Kompatibilitas kode lama
+  // Kompatibilitas kode lama untuk katalog
   List<Movie> get movies => _catalogMovies;
 
   Future<void> loadMovies() => loadCatalogMovies();
