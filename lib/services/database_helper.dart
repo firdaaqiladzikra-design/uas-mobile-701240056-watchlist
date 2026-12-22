@@ -22,7 +22,7 @@ class DatabaseHelper {
 
     return openDatabase(
       path,
-      version: 4,
+      version: 6,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -31,9 +31,13 @@ class DatabaseHelper {
   Future<void> _createDB(Database db, int version) async {
     await _createTable(db, 'catalog_movies');
     await _createTable(db, 'watchlist_movies');
+    await _createUserTable(db);
   }
 
   Future<void> _createTable(Database db, String table) async {
+    final userColumn =
+        table == 'watchlist_movies' ? ', user_id INTEGER' : '';
+
     await db.execute('''
       CREATE TABLE $table (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,6 +50,18 @@ class DatabaseHelper {
         note TEXT NOT NULL DEFAULT '',
         posterPath TEXT,
         synopsis TEXT NOT NULL DEFAULT ''
+        $userColumn
+      )
+    ''');
+  }
+
+  Future<void> _createUserTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password TEXT NOT NULL
       )
     ''');
   }
@@ -55,7 +71,6 @@ class DatabaseHelper {
     int oldVersion,
     int newVersion,
   ) async {
-    // Upgrade dari database versi lama ke versi 2.
     if (oldVersion < 2) {
       await _createTable(db, 'catalog_movies');
       await _createTable(db, 'watchlist_movies');
@@ -67,7 +82,6 @@ class DatabaseHelper {
         FROM movies
       ''');
     } else {
-      // Upgrade versi 2 ke versi 3.
       if (oldVersion < 3) {
         await db.execute(
           'ALTER TABLE catalog_movies ADD COLUMN posterPath TEXT',
@@ -77,7 +91,6 @@ class DatabaseHelper {
         );
       }
 
-      // Upgrade versi 3 ke versi 4.
       if (oldVersion < 4) {
         await db.execute(
           "ALTER TABLE catalog_movies ADD COLUMN synopsis TEXT NOT NULL DEFAULT ''",
@@ -87,7 +100,77 @@ class DatabaseHelper {
         );
       }
     }
+
+    if (oldVersion < 5) {
+      await _createUserTable(db);
+    }
+
+    if (oldVersion < 6) {
+      await db.execute(
+        'ALTER TABLE watchlist_movies ADD COLUMN user_id INTEGER',
+      );
+    }
   }
+
+  // ================= USER ACCOUNT =================
+
+  Future<int> registerUser({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final db = await database;
+
+    return db.insert(
+      'users',
+      {
+        'name': name.trim(),
+        'email': email.trim().toLowerCase(),
+        'password': password,
+      },
+      conflictAlgorithm: ConflictAlgorithm.abort,
+    );
+  }
+
+  Future<Map<String, dynamic>?> loginUser({
+    required String email,
+    required String password,
+  }) async {
+    final db = await database;
+
+    final result = await db.query(
+      'users',
+      where: 'email = ? AND password = ?',
+      whereArgs: [
+        email.trim().toLowerCase(),
+        password,
+      ],
+      limit: 1,
+    );
+
+    if (result.isEmpty) return null;
+
+    return result.first;
+  }
+
+  Future<Map<String, dynamic>?> getUserByEmail(
+    String email,
+  ) async {
+    final db = await database;
+
+    final result = await db.query(
+      'users',
+      where: 'email = ?',
+      whereArgs: [email.trim().toLowerCase()],
+      limit: 1,
+    );
+
+    if (result.isEmpty) return null;
+
+    return result.first;
+  }
+
+  // ================= CATALOG MOVIES =================
 
   Future<int> insertCatalogMovie(Movie movie) async {
     final db = await database;
@@ -107,6 +190,7 @@ class DatabaseHelper {
   Future<int> updateCatalogMovie(Movie movie) async {
     final db = await database;
     final data = movie.toMap()..remove('id');
+
     return db.update(
       'catalog_movies',
       data,
@@ -117,6 +201,7 @@ class DatabaseHelper {
 
   Future<int> deleteCatalogMovie(int id) async {
     final db = await database;
+
     return db.delete(
       'catalog_movies',
       where: 'id = ?',
@@ -124,40 +209,64 @@ class DatabaseHelper {
     );
   }
 
-  Future<int> insertWatchlistMovie(Movie movie) async {
+  // ================= WATCHLIST MOVIES =================
+
+  Future<int> insertWatchlistMovie(
+    Movie movie, {
+    required int userId,
+  }) async {
     final db = await database;
     final data = movie.toMap()..remove('id');
+    data['user_id'] = userId;
+
     return db.insert('watchlist_movies', data);
   }
 
-  Future<List<Movie>> getWatchlistMovies() async {
+  Future<List<Movie>> getWatchlistMovies({
+    required int userId,
+  }) async {
     final db = await database;
+
     final result = await db.query(
       'watchlist_movies',
+      where: 'user_id = ?',
+      whereArgs: [userId],
       orderBy: 'id DESC',
     );
+
     return result.map((map) => Movie.fromMap(map)).toList();
   }
 
-  Future<int> updateWatchlistMovie(Movie movie) async {
+  Future<int> updateWatchlistMovie(
+    Movie movie, {
+    required int userId,
+  }) async {
     final db = await database;
     final data = movie.toMap()..remove('id');
+    data.remove('user_id');
+
     return db.update(
       'watchlist_movies',
       data,
-      where: 'id = ?',
-      whereArgs: [movie.id],
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [movie.id, userId],
     );
   }
 
-  Future<int> deleteWatchlistMovie(int id) async {
+  Future<int> deleteWatchlistMovie(
+    int id, {
+    required int userId,
+  }) async {
     final db = await database;
+
     return db.delete(
       'watchlist_movies',
-      where: 'id = ?',
-      whereArgs: [id],
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [id, userId],
     );
   }
+
+  // ================= COMPATIBILITY =================
 
   Future<int> insertMovie(Movie movie) => insertCatalogMovie(movie);
   Future<List<Movie>> getMovies() => getCatalogMovies();
