@@ -33,29 +33,19 @@ Aplikasi rekomendasi film dan pengelola watchlist pribadi berbasis Flutter. WATC
 ## 📱 Tampilan Aplikasi
 
 ### 1. Role Selection
-Halaman awal untuk memilih masuk sebagai Admin atau User.
-
-![Role Selection](screenshots/01-role-selection.jpeg)
+![Role Selection](screenshots/01-role-selection.jpeg?v=2)
 
 ### 2. Admin Dashboard
-Halaman utama admin untuk melihat dan mengelola daftar rekomendasi film.
-
-![Admin Dashboard](screenshots/02-admin-dashboard.jpeg)
+![Admin Dashboard](screenshots/02-admin-dashboard.jpeg?v=2)
 
 ### 3. Add Movie
-Halaman untuk menambahkan rekomendasi film beserta informasi dan poster film.
-
-![Add Movie](screenshots/03-add-movie.jpeg)
+![Add Movie](screenshots/03-add-movie.jpeg?v=2)
 
 ### 4. Movie Details
-Halaman yang menampilkan informasi lebih lengkap mengenai film, seperti poster, judul, genre, rating, dan sinopsis.
-
-![Movie Details](screenshots/04-movie-details.jpeg)
+![Movie Details](screenshots/04-movie-details.jpeg?v=2)
 
 ### 5. My Watchlist
-Halaman yang menampilkan daftar film yang sudah ditambahkan oleh pengguna ke watchlist pribadinya.
-
-![My Watchlist](screenshots/05-my-watchlist.jpeg)
+![My Watchlist](screenshots/05-my-watchlist.jpeg?v=2)
 
 ## 🛠️ Teknologi yang Digunakan
 
