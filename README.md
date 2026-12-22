@@ -33,19 +33,19 @@ Aplikasi rekomendasi film dan pengelola watchlist pribadi berbasis Flutter. WATC
 ## 📱 Tampilan Aplikasi
 
 ### 1. Role Selection
-![Role Selection](screenshots/01-role-selection.jpeg?v=2)
+![Role Selection](screenshots/01-role-selection-red.jpeg)
 
 ### 2. Admin Dashboard
-![Admin Dashboard](screenshots/02-admin-dashboard.jpeg?v=2)
+![Admin Dashboard](screenshots/02-admin-dashboard-red.jpeg)
 
 ### 3. Add Movie
-![Add Movie](screenshots/03-add-movie.jpeg?v=2)
+![Add Movie](screenshots/03-add-movie-red.jpeg)
 
 ### 4. Movie Details
-![Movie Details](screenshots/04-movie-details.jpeg?v=2)
+![Movie Details](screenshots/04-movie-details-red.jpeg)
 
 ### 5. My Watchlist
-![My Watchlist](screenshots/05-my-watchlist.jpeg?v=2)
+![My Watchlist](screenshots/05-my-watchlist-red.jpeg)
 
 ## 🛠️ Teknologi yang Digunakan
 
@@ -81,48 +81,8 @@ assets/
 └── app_icon.png
 
 screenshots/
-├── 01-role-selection.jpeg
-├── 02-admin-dashboard.jpeg
-├── 03-add-movie.jpeg
-├── 04-movie-details.jpeg
-└── 05-my-watchlist.jpeg
-```
-
-## 🚀 Cara Menjalankan Aplikasi
-
-1. Clone repository:
-
-```bash
-git clone https://github.com/firdaaqiladzikra-design/uas-mobile-701240056-watchlist.git
-```
-
-2. Masuk ke folder project:
-
-```bash
-cd uas-mobile-701240056-watchlist
-```
-
-3. Install dependencies:
-
-```bash
-flutter pub get
-```
-
-4. Jalankan aplikasi:
-
-```bash
-flutter run
-```
-
-## 🧪 Pengujian
-
-Pengujian dilakukan untuk memastikan aplikasi dapat berjalan dan fitur-fitur utamanya berfungsi dengan baik.
-
-Perintah untuk menjalankan pengujian:
-
-```bash
-flutter test
-```
-
-## 📦 Download APK
-
+├── 01-role-selection-red.jpeg
+├── 02-admin-dashboard-red.jpeg
+├── 03-add-movie-red.jpeg
+├── 04-movie-details-red.jpeg
+└── 05-my-watchlist-red.jpeg
