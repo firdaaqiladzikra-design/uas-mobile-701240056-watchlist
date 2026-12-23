@@ -86,3 +86,40 @@ screenshots/
 ├── 03-add-movie-red.jpeg
 ├── 04-movie-details-red.jpeg
 └── 05-my-watchlist-red.jpeg
+```
+
+## 🚀 Cara Menjalankan Aplikasi
+
+1. Clone repository:
+
+   ```bash
+   git clone https://github.com/firdaaqiladzikra-design/uas-mobile-701240056-watchlist.git
+   ```
+
+2. Masuk ke folder project:
+
+   ```bash
+   cd uas-mobile-701240056-watchlist
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   flutter pub get
+   ```
+
+4. Jalankan aplikasi:
+
+   ```bash
+   flutter run
+   ```
+
+## 📥 Download Aplikasi
+
+Aplikasi WATCHLIST versi 1.0.0 dapat diunduh melalui GitHub Releases.
+
+[Download WATCHLIST v1.0.0](https://github.com/firdaaqiladzikra-design/uas-mobile-701240056-watchlist/releases/tag/v1.0.0)
+
+## 🎥 Video Demonstrasi
+
+Link video demonstrasi aplikasi WATCHLIST akan ditambahkan setelah proses perekaman selesai.
